@@ -69,6 +69,7 @@
   --font-phantom: "Phantom Sans", system-ui, sans-serif;
   --font-zarathustra: "Zarathustra", Georgia, serif;
   color-scheme: light;
+  line-height: 1.5;
 
   position: relative;
   background: var(--background);

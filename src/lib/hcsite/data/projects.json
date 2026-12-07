@@ -1,0 +1,52 @@
+[
+  {
+    "projectName": "Starbird",
+    "person": "Deltea",
+    "age": "16",
+    "country": "US",
+    "programName": "Milkyway",
+    "playableUrl": "https://deltea.itch.io/starbird",
+    "codeUrl": "https://github.com/deltea/starbird",
+    "imageUrl": "/hcsite/projects/starbird.png"
+  },
+  {
+    "projectName": "AngstromIO",
+    "person": "Clément",
+    "age": "17",
+    "country": "France",
+    "programName": "Blueprint",
+    "playableUrl": "https://github.com/Dieu-de-l-elec/AngstromIO-devboard?tab=readme-ov-file",
+    "codeUrl": "https://github.com/Dieu-de-l-elec/AngstromIO-devboard?tab=readme-ov-file",
+    "imageUrl": "/hcsite/projects/angstromio.png"
+  },
+  {
+    "projectName": "Specter",
+    "person": "Yessa",
+    "age": "18",
+    "country": "Philippines",
+    "programName": "Milkyway",
+    "playableUrl": "https://shaaarkai.itch.io/specter",
+    "codeUrl": "https://github.com/ayessaaa/specter",
+    "imageUrl": "/hcsite/projects/specter.png"
+  },
+  {
+    "projectName": "Brew75",
+    "person": "Alexander",
+    "age": "16",
+    "country": "US",
+    "programName": "Blueprint",
+    "playableUrl": "https://blueprint.hackclub.com/projects/52",
+    "codeUrl": "https://github.com/geg-tech/brew-keeb?tab=readme-ov-file",
+    "imageUrl": "/hcsite/projects/brew75.png"
+  },
+  {
+    "projectName": "Kamikamace",
+    "person": "Andromeda, Nihaal, Rimma",
+    "age": "18, 16, 15",
+    "country": "UK & US",
+    "programName": "Daydream",
+    "playableUrl": "https://thatotherandrew.itch.io/kamikamace",
+    "codeUrl": "https://github.com/ThatOtherAndrew/Kamikamace",
+    "imageUrl": "/hcsite/projects/kamikamace.png"
+  }
+]

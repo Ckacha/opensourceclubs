@@ -26,12 +26,14 @@
     [t("conduct"), "/conduct"],
     [t("safeguarding"), "/safeguarding"],
     [t("privacy"), "/privacy-and-terms"],
+    [t("slack"), "https://hackclub.enterprise.slack.com/"],
   ];
 
   const icons = [
     { label: "GitHub", href: "https://github.com/hackclub" },
     { label: "YouTube", href: "https://www.youtube.com/c/HackClubHQ" },
     { label: "Instagram", href: "https://www.instagram.com/starthackclub" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/hack-club" },
     { label: "Email", href: "mailto:team@hackclub.com" },
   ].map((i) => ({ ...i, paths: iconPaths[i.label] }));
   const ext = (h) => h.startsWith("http");

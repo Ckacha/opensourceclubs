@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import { useT } from "../utils/i18n.js";
   import { href } from "../utils/links.js";
-  import BtnArrow from "../components/BtnArrow.svelte";
   import EmailSignup from "../components/EmailSignup.svelte";
   import StickerEnvelope from "../components/StickerEnvelope.svelte";
   import Wave from "../components/Wave.svelte";
@@ -56,8 +55,6 @@
   let stickerState = $state(stickers);
   let hoveredPhoto = $state(null);
   let photoLeaveTimer;
-  let magHover = $state("idle");
-  let magTimer;
   let sectionEl;
   let magazineEl;
 
@@ -207,24 +204,6 @@
   </div>
 
   <div class="hero-center">
-    <a
-      href={href("https://stardance.hackclub.com/hackclubsite")}
-      target="_blank"
-      rel="noopener"
-      class="mag-link hero-mag-link"
-      data-state={magHover}
-      style:color={magHover === "in" ? "#ffffff" : "var(--muted)"}
-      onmouseenter={() => (magTimer = setTimeout(() => (magHover = "in"), 10))}
-      onmouseleave={() => {
-        clearTimeout(magTimer);
-        magHover = magHover === "in" ? "out" : "idle";
-      }}
-    >
-      <img src="/hcsite/cdn/star.svg" alt="" width="177" height="222" class="star" />
-      {t("stardance")}
-      <span class="btn-arrow" aria-hidden="true"><BtnArrow wrap={false} /></span>
-    </a>
-
     <h1>
       {t("headlineWhere")}<span class="teens">{t("headlineTeens")}</span><br />{t("headlineRest")}
     </h1>
@@ -288,9 +267,6 @@
       padding-left: 24px !important;
       padding-right: 24px !important;
     }
-    .hero-mag-link {
-      display: none !important;
-    }
   }
   
   .photo-outer {
@@ -340,64 +316,6 @@
     z-index: 10;
     padding: 80px 0 100px;
     pointer-events: none;
-  }
-  .mag-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-family: var(--font-phantom);
-    font-size: 20px;
-    text-decoration: none;
-    text-align: center;
-    margin-bottom: 18px;
-    pointer-events: auto;
-    position: relative;
-    overflow: hidden;
-    padding: 0 1px;
-    transition: color 0.15s;
-    isolation: isolate;
-  }
-  .mag-link::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #ec3750;
-    transform: translateX(-101%);
-    z-index: -1;
-  }
-  .mag-link[data-state="in"]::before {
-    animation: mag-bg-in 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  }
-  .mag-link[data-state="out"]::before {
-    animation: mag-bg-out 0.25s cubic-bezier(0.55, 0, 1, 0.45) forwards;
-  }
-  .mag-link .btn-arrow {
-    display: inline-flex;
-    align-items: center;
-  }
-  @keyframes mag-bg-in {
-    from {
-      transform: translateX(-101%);
-    }
-    to {
-      transform: translateX(0%);
-    }
-  }
-  @keyframes mag-bg-out {
-    from {
-      transform: translateX(0%);
-    }
-    to {
-      transform: translateX(101%);
-    }
-  }
-  .star {
-    width: 18px;
-    height: auto;
-    display: block;
-    flex-shrink: 0;
   }
   h1 {
     font-family: var(--font-zarathustra);

@@ -1,30 +1,30 @@
 <script>
   import { onMount } from "svelte";
 
-  import "../../../../lib/hcsite/styles/site.css";
-  import { theme, initTheme } from "../../../../lib/hcsite/utils/theme.svelte.js";
-  import { useT } from "../../../../lib/hcsite/utils/i18n.js";
+  import "../../lib/hcsite/styles/site.css";
+  import "../../lib/hcsite/styles/clubs.css";
+  import { theme, initTheme } from "../../lib/hcsite/utils/theme.svelte.js";
+  import { useT } from "../../lib/hcsite/utils/i18n.js";
+  import { href } from "../../lib/hcsite/utils/links.js";
 
-  import Navbar from "../../../../lib/hcsite/sections/Navbar.svelte";
-  import Footer from "../../../../lib/hcsite/sections/Footer.svelte";
-  import ClubGlobe from "../../../../lib/globe/ClubGlobe.svelte";
+  import Navbar from "../../lib/hcsite/sections/Navbar.svelte";
+  import Footer from "../../lib/hcsite/sections/Footer.svelte";
+  import ClubGlobe from "../../lib/globe/ClubGlobe.svelte";
+  import Perks from "../../lib/hcsite/clubs/Perks.svelte";
+  import Ysws from "../../lib/hcsite/clubs/Ysws.svelte";
+  import Learn from "../../lib/hcsite/clubs/Learn.svelte";
+  import Community from "../../lib/hcsite/clubs/Community.svelte";
+  import Arrow from "../../lib/hcsite/clubs/Arrow.svelte";
+  import { IMAGES, STICKERS, shuffle } from "../../lib/hcsite/clubs/media.js";
 
   let { data } = $props();
 
   const t = useT("Clubs");
   const [titleStart, titleAccent, titleEnd] = t("heroTitle").split(/<\/?accent>/);
   const [noteStart, noteLink] = t("memberSignIn").split(/<\/?link>/);
-  const IMAGES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17].map((n) => `/hcsite/assets/backImg${n}.webp`);
-  const STICKERS = Array.from({ length: 11 }, (_, i) => `/hcsite/assets/hero_sticker${i + 1}.webp`);
-
-  const shuffle = (list) => {
-    const copy = [...list];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  };
+  const marquee = [t("marqueeCode"), t("marqueeFriends"), t("marqueeBuild"), t("marqueeBoba"), t("marqueeRewards")];
+  let perksPhoto = $state(IMAGES[0]);
+  let perksSticker = $state(STICKERS[0]);
 
   const build = (photos, stickers) =>
     photos.flatMap((src, i) => (i % 2 ? [{ src, kind: "photo" }, { src: stickers[(i - 1) / 2], kind: "sticker" }] : [{ src, kind: "photo" }]));
@@ -34,6 +34,8 @@
   onMount(() => {
     initTheme();
     orbit = build(shuffle(IMAGES).slice(0, 6), shuffle(STICKERS).slice(0, 3));
+    perksPhoto = shuffle(IMAGES)[0];
+    perksSticker = shuffle(STICKERS)[0];
   });
 </script>
 
@@ -63,21 +65,42 @@
           <h1>{titleStart}<span>{titleAccent}</span>{titleEnd}</h1>
           <p class="lead">{t("heroCopy")}</p>
           <div class="actions">
-            <a class="cta-btn button red">{t("startClub")} <span class="btn-arrow">→</span></a>
-            <a class="button outline">{t("signIn")}</a>
+            <a class="cta-btn button red" href={href("https://apply.hackclub.com")} target="_blank" rel="noreferrer">{t("startClub")} <Arrow /></a>
+            <a class="button outline" href={href("https://clubs.hackclub.com/auth/")}>{t("signIn")}</a>
+            <a class="clubs-text-link" href="#learn-more">{t("learnMore")} <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="note">{noteStart}<a>{noteLink}</a></p>
+          <p class="note">{noteStart}<a href={href("https://clubs.hackclub.com/auth/member")}>{noteLink}</a></p>
         </div>
       </ClubGlobe>
     </section>
+
+    <div class="clubs-marquee">
+      {#each [false, true] as hidden}
+        <div aria-hidden={hidden ? "true" : undefined}>
+          {#each marquee as item}<span>{item}</span><i>✦</i>{/each}
+        </div>
+      {/each}
+    </div>
+
+    <Perks photo={perksPhoto} sticker={perksSticker} />
+    <Ysws />
+    <Learn />
+    <Community />
+    <div class="footer-room" aria-hidden="true"></div>
+
   </main>
 
   <Footer />
 </div>
 
 <style>
+  .footer-room {
+    height: calc(clamp(340px, 48vw, 680px) * 558 / 680 * 0.405);
+    background: var(--background);
+  }
+
   .globe-wrap {
-    padding: 96px clamp(12px, 3vw, 40px) 200px;
+    padding: 96px clamp(12px, 3vw, 40px) 40px;
   }
 
   .globe-wrap :global(.clubs-stage) {

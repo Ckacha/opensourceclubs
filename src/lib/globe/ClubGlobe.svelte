@@ -14,10 +14,10 @@
     zoom = 1.6,
     class: className = "",
     spin = variant === "hero",
+    pauseOnHover = false,
     cooperative = variant === "hero",
     orbit = [],
     look = "space",
-    resetButton = variant !== "hero",
     children,
   } = $props();
 
@@ -46,12 +46,6 @@
     look;
     applyLook();
   });
-
-  function resetView() {
-    if (!map) return;
-    for (const p of document.querySelectorAll(".maplibregl-popup")) p.remove();
-    map.flyTo({ center, zoom, duration: 1200 });
-  }
 
   const STORAGE_KEY = "hc-club-globe-intro";
 
@@ -181,11 +175,33 @@
 
       let last = performance.now();
       let raf;
+      let pointerOnGlobe = false;
+      const overGlobe = (e) => {
+        const r = mapEl.getBoundingClientRect();
+        return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) <= globeR;
+      };
+      const onPointerMove = (e) => {
+        if (e.pointerType !== "touch" || e.buttons) pointerOnGlobe = overGlobe(e);
+      };
+      const onPointerDown = (e) => (pointerOnGlobe = overGlobe(e));
+      const onPointerEnd = (e) => {
+        if (e.type === "pointerleave" || e.pointerType === "touch") pointerOnGlobe = false;
+      };
+      const pointerEvents = {
+        pointermove: onPointerMove,
+        pointerdown: onPointerDown,
+        pointerup: onPointerEnd,
+        pointercancel: onPointerEnd,
+        pointerleave: onPointerEnd,
+      };
+      if (pauseOnHover) for (const [ev, fn] of Object.entries(pointerEvents)) mapEl.addEventListener(ev, fn);
+
       const spin = (now) => {
         raf = requestAnimationFrame(spin);
         const dt = Math.min((now - last) / 1000, 0.1);
         last = now;
         moveOrbit(dt, now);
+        if (pointerOnGlobe) lastTouched = now;
         const idle = now - lastTouched - IDLE_MS;
         if (
           !spinning ||
@@ -208,7 +224,10 @@
         map.jumpTo({ center: [c.lng - speed * dt, lat], zoom: zoomNow, bearing: 0, pitch: 0 });
       };
       raf = requestAnimationFrame(spin);
-      stopSpin = () => cancelAnimationFrame(raf);
+      stopSpin = () => {
+        cancelAnimationFrame(raf);
+        for (const [ev, fn] of Object.entries(pointerEvents)) mapEl.removeEventListener(ev, fn);
+      };
 
       const startIntro = () => {
         if (destroyed || phase !== "pending") return;
@@ -298,9 +317,6 @@
     {@render children?.()}
   </div>
 
-  {#if resetButton && phase === "done"}
-    <button class="reset" type="button" onclick={resetView}>← Back to main view</button>
-  {/if}
 </div>
 
 <style>
@@ -444,25 +460,6 @@
       left: 0;
       top: 46%;
     }
-  }
-
-  .reset {
-    position: absolute;
-    right: 16px;
-    top: 16px;
-    z-index: 3;
-    padding: 10px 16px;
-    font: 700 14px var(--font-phantom, system-ui);
-    color: #17171d;
-    background: #fff;
-    border: 2px solid #17171d;
-    border-radius: 999px;
-    box-shadow: 3px 3px 0 #ec3750;
-    cursor: pointer;
-  }
-  .reset:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 #ec3750;
   }
 
   .stage :global(.maplibregl-canvas-container.maplibregl-interactive) {

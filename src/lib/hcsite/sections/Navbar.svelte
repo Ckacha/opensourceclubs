@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import { page } from "$app/state";
   import { useT } from "../utils/i18n.js";
   import { href } from "../utils/links.js";
   import ThemeToggle from "../components/ThemeToggle.svelte";
@@ -32,6 +33,9 @@
     { label: t("resources"), dropdown: resources },
     { label: t("donate"), href: "/philanthropy" },
   ];
+
+  // Bold the link for the page you are on, like the real navbar.
+  const active = (h) => !!h && h !== "#" && page.url.pathname.startsWith(h);
 
   let menuState = $state("closed");
   let openDd = $state(null);
@@ -126,7 +130,7 @@
           {/if}
         </div>
       {:else}
-        <a href={href(l.href)} class="nav-link">{l.label}</a>
+        <a href={href(l.href)} class="nav-link" class:active={active(l.href)}>{l.label}</a>
       {/if}
     {/each}
 
@@ -166,7 +170,7 @@
       {#each links as l}
         <div class="mobile-nav-item">
           {#if l.href}
-            <a href={href(l.href)} class="m-link" onclick={closeMenu}>{l.label}</a>
+            <a href={href(l.href)} class="m-link" class:active={active(l.href)} onclick={closeMenu}>{l.label}</a>
           {:else}
             <span class="m-link">{l.label}</span>
           {/if}
@@ -430,6 +434,10 @@
     font-size: 20px;
     color: var(--foreground);
     text-decoration: none;
+  }
+  .nav-link.active,
+  .m-link.active {
+    font-weight: bold;
   }
   .m-sub {
     padding-left: 16px;

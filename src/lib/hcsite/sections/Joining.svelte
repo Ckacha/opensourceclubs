@@ -165,7 +165,7 @@
       <div class="card">
         {@render bg("/hcsite/cdn/joiningCard2Bg.webp")}
         <img src="/hcsite/cdn/joiningCard2Right.webp" alt="" width="380" height="216" class="joining-card2-deco" />
-        <div class="content joining-card-content" style="z-index: 2">
+        <div class="content joining-card-content" style="z-index: 2; max-width: none">
           <div class="title-row" style="gap: 16px">
             <img src="/hcsite/cdn/joiningCard2Icon.webp" alt="HCB" width="50" height="50" />
             <h3>{t("joiningHcbTitle")}</h3>
@@ -179,7 +179,7 @@
       </div>
 
       <div class="card globe-card">
-        <ClubGlobe {clubs} variant="hero" intro="always" resetButton class="in-card">
+        <ClubGlobe {clubs} variant="hero" intro="always" class="in-card">
           <div class="content globe-copy">
             <div class="title-row" style="gap: 18px">
               <img src="/hcsite/cdn/joiningCard3Icon.svg" alt="" width="48" height="48" />
