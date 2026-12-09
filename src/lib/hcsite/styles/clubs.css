@@ -257,7 +257,7 @@
 .clubs-marquee div {
   flex: none;
   padding: 14px 0;
-  animation: clubs-scroll 16s linear infinite;
+  animation: clubs-scroll 96s linear infinite;
   font: 700 23px var(--font-phantom);
 }
 .clubs-marquee span,
@@ -516,6 +516,51 @@
 .clubs-perk:hover {
   transform: translateY(-6px);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+}
+.clubs-perks[data-placed="false"] :is(.clubs-perks-heading > *, .clubs-perk, .clubs-perk-sticker, .clubs-perks-photo, .clubs-perks-sticker, .clubs-perks-footer) {
+  opacity: 0;
+}
+.clubs-perks[data-placed="true"] .clubs-perks-heading > * {
+  animation: perk-rise 0.55s ease-out both;
+}
+.clubs-perks[data-placed="true"] .clubs-perks-heading > :nth-child(2) { animation-delay: 0.06s; }
+.clubs-perks[data-placed="true"] .clubs-perks-heading > :nth-child(3) { animation-delay: 0.12s; }
+.clubs-perks[data-placed="true"] .clubs-perk {
+  --tilt: -4deg;
+  animation: perk-place 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  animation-delay: 0.2s;
+}
+.clubs-perks[data-placed="true"] .clubs-perk:nth-child(2) { --tilt: 3deg; animation-delay: 0.32s; }
+.clubs-perks[data-placed="true"] .clubs-perk:nth-child(3) { --tilt: -2deg; animation-delay: 0.44s; }
+.clubs-perks[data-placed="true"] .clubs-perk-sticker {
+  animation: perk-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: 0.75s;
+}
+.clubs-perks[data-placed="true"] .clubs-perk:nth-child(2) .clubs-perk-sticker { animation-delay: 0.87s; }
+.clubs-perks[data-placed="true"] .clubs-perk:nth-child(3) .clubs-perk-sticker { animation-delay: 0.99s; }
+.clubs-perks[data-placed="true"] .clubs-perk-sticker + .clubs-perk-sticker { animation-delay: 0.95s; }
+.clubs-perks[data-placed="true"] .clubs-perk:nth-child(2) .clubs-perk-sticker + .clubs-perk-sticker { animation-delay: 1.07s; }
+.clubs-perks[data-placed="true"] :is(.clubs-perks-photo, .clubs-perks-sticker) {
+  animation: perk-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: 0.15s;
+}
+.clubs-perks[data-placed="true"] .clubs-perks-sticker { animation-delay: 0.3s; }
+.clubs-perks[data-placed="true"] .clubs-perks-footer {
+  animation: perk-rise 0.5s ease-out both;
+  animation-delay: 0.7s;
+}
+@keyframes perk-rise {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes perk-place {
+  from { opacity: 0; translate: 0 -48px; scale: 1.06; rotate: var(--tilt); }
+  60% { opacity: 1; }
+  to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+}
+@keyframes perk-pop {
+  from { opacity: 0; scale: 0.3; }
+  to { opacity: 1; scale: 1; }
 }
 .clubs-perk-blue {
   background: var(--clubs-blue);
@@ -1365,7 +1410,7 @@
 }
 @keyframes clubs-scroll {
   to {
-    transform: translateX(-50%);
+    transform: translateX(-100%);
   }
 }
 @media (max-width: 900px) {

@@ -31,6 +31,11 @@
 
   let orbit = $state(build(IMAGES.slice(0, 6), STICKERS.slice(0, 3)));
 
+  const scrollABit = (e) => {
+    e.preventDefault();
+    window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" });
+  };
+
   onMount(() => {
     initTheme();
     orbit = build(shuffle(IMAGES).slice(0, 6), shuffle(STICKERS).slice(0, 3));
@@ -40,7 +45,7 @@
 </script>
 
 <svelte:head>
-  <title>Clubs · Hack Club mockup</title>
+  <title>Mockup page</title>
 </svelte:head>
 
 <div class="hcsite" class:dark={theme.dark}>
@@ -51,13 +56,15 @@
       <ClubGlobe
         clubs={data.clubs}
         variant="full"
-        intro="always"
+        intro="once"
         spin
         cooperative
         {orbit}
         look={theme.dark ? "dark" : "light"}
         center={[-40, 25]}
         zoom={1.45}
+        fit={0.86}
+        idleMs={6000}
         class="clubs-stage"
       >
         <div class="copy">
@@ -67,7 +74,7 @@
           <div class="actions">
             <a class="cta-btn button red" href={href("https://apply.hackclub.com")} target="_blank" rel="noreferrer">{t("startClub")} <Arrow /></a>
             <a class="button outline" href={href("https://clubs.hackclub.com/auth/")}>{t("signIn")}</a>
-            <a class="clubs-text-link" href="#learn-more">{t("learnMore")} <span aria-hidden="true">↓</span></a>
+            <a class="clubs-text-link" href="#learn-more" onclick={scrollABit}>{t("learnMore")} <span aria-hidden="true">↓</span></a>
           </div>
           <p class="note">{noteStart}<a href={href("https://clubs.hackclub.com/auth/member")}>{noteLink}</a></p>
         </div>
@@ -77,7 +84,7 @@
     <div class="clubs-marquee">
       {#each [false, true] as hidden}
         <div aria-hidden={hidden ? "true" : undefined}>
-          {#each marquee as item}<span>{item}</span><i>✦</i>{/each}
+          {#each [0, 1, 2] as _}{#each marquee as item}<span>{item}</span><i>✦</i>{/each}{/each}
         </div>
       {/each}
     </div>

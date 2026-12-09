@@ -5,6 +5,55 @@
 
   const t = useT("Clubs");
   const C = "/hcsite/clubs";
+  const SPEED_PX_S = 55;
+  const DRAG_THRESHOLD_PX = 6;
+
+  let track;
+  let offset = 0;
+  let hovering = false;
+  let drag = $state(null); 
+
+  const wrap = (x) => {
+    const half = track.scrollWidth / 2;
+    return half ? (((x % half) + half) % half) : 0;
+  };
+
+  $effect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (!drag && !hovering && !reduced && !document.hidden) offset += SPEED_PX_S * dt;
+      offset = wrap(offset);
+      track.style.transform = `translateX(${-offset}px)`;
+    });
+    return () => cancelAnimationFrame(raf);
+  });
+
+  const onDown = (e) => {
+    if (e.button !== 0) return;
+    drag = { id: e.pointerId, startX: e.clientX, startOffset: offset, moved: false };
+  };
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > DRAG_THRESHOLD_PX) {
+      drag.moved = true;
+      track.setPointerCapture(e.pointerId);
+    }
+    if (drag.moved) offset = wrap(drag.startOffset - dx);
+  };
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.moved) {
+      const eat = (c) => { c.preventDefault(); c.stopPropagation(); };
+      addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", eat, { capture: true }), 0);
+    }
+    drag = null;
+  };
 </script>
 
 {#snippet cards()}
@@ -87,7 +136,6 @@
 <section class="clubs-ysws" aria-labelledby="ysws-title">
   <div class="clubs-ysws-top">
     <div>
-      <p class="clubs-eyebrow">{t("yswsEyebrow")}</p>
       <h2 id="ysws-title">{t("yswsTitle1")}<br /><span>{t("yswsTitle2")}</span></h2>
     </div>
     <p>
@@ -97,7 +145,19 @@
 
   <div class="clubs-scroll-wrap">
     <div class="clubs-scroll-container loop">
-      <div class="track">
+      <div
+        class="track"
+        class:dragging={drag?.moved}
+        bind:this={track}
+        role="presentation"
+        onpointerdown={onDown}
+        onpointermove={onMove}
+        onpointerup={onUp}
+        onpointercancel={onUp}
+        onpointerenter={(e) => e.pointerType === "mouse" && (hovering = true)}
+        onpointerleave={() => (hovering = false)}
+        ondragstart={(e) => e.preventDefault()}
+      >
         <ul class="clubs-scroll-row">{@render cards()}</ul>
         <ul class="clubs-scroll-row" aria-hidden="true" inert>{@render cards()}</ul>
       </div>
@@ -112,26 +172,16 @@
   .track {
     display: flex;
     width: max-content;
-    animation: ysws-slide 45s linear infinite;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    will-change: transform;
   }
-  .track:hover {
-    animation-play-state: paused;
+  .track.dragging {
+    cursor: grabbing;
   }
   .track :global(.clubs-scroll-row) {
     padding: 10px 32px 10px 0;
   }
 
-  @keyframes ysws-slide {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .loop {
-      overflow-x: auto;
-    }
-    .track {
-      animation: none;
-    }
-  }
 </style>

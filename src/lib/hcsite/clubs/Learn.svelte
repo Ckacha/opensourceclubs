@@ -59,7 +59,6 @@
 {/snippet}
 
 <section class="clubs-learn" id="learn-more" aria-labelledby="learn-title">
-  <p class="clubs-eyebrow">{t("learnEyebrow")}</p>
   <h2 id="learn-title">{t("learnTitle")}</h2>
   <div class="clubs-path-grid">
     {#each ["new", "convert"] as kind}

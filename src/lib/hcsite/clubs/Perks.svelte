@@ -6,9 +6,28 @@
   let { photo, sticker } = $props();
   const t = useT("Clubs");
   const C = "/hcsite/clubs";
+  let sectionEl = $state();
+  let placed = $state(null);
+
+  $effect(() => {
+    if (!sectionEl || placed === true) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    placed = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          placed = true;
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -25% 0px" },
+    );
+    io.observe(sectionEl);
+    return () => io.disconnect();
+  });
 </script>
 
-<section class="clubs-perks" aria-labelledby="perks-title">
+<section class="clubs-perks" aria-labelledby="perks-title" bind:this={sectionEl} data-placed={placed ?? undefined}>
   <div class="clubs-perks-bg-layer" aria-hidden="true">
     <div class="clubs-perks-dots"></div>
     <div class="clubs-perks-glow"></div>

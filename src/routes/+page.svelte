@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-  <title>hackclub.com mockup · club globe</title>
+  <title>Mockup page</title>
 </svelte:head>
 
 <div class="hcsite" class:dark={theme.dark}>

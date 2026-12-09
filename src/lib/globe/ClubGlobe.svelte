@@ -12,6 +12,8 @@
     intro = "session",
     center = [-40, 30],
     zoom = 1.6,
+    fit = null,
+    idleMs = 1000,
     class: className = "",
     spin = variant === "hero",
     pauseOnHover = false,
@@ -26,6 +28,13 @@
   let moonEl = $state();
   let orbitEls = $state([]);
   let mapEl;
+
+  const restingZoom = () => {
+    if (!fit || !mapEl?.clientWidth) return zoom;
+    const radius = (fit * Math.min(mapEl.clientWidth, mapEl.clientHeight)) / 2;
+    const cosLat = Math.cos((center[1] * Math.PI) / 180);
+    return Math.log2((radius * 2 * Math.PI * cosLat) / 512);
+  };
 
   let phase = $state("pending");
   let skipIntro = () => {};
@@ -101,7 +110,7 @@
         container: mapEl,
         style: mapStyle,
         center,
-        zoom,
+        zoom: restingZoom(),
 
         cooperativeGestures: cooperative,
         dragRotate: false,
@@ -132,7 +141,7 @@
       });
 
       const SPIN_DEG_PER_S = 4.5; 
-      const IDLE_MS = 1000; 
+      const IDLE_MS = idleMs;
       const SPIN_RAMP_S = 2; 
       const RETURN_S = 1.5; 
       let lastTouched = 0;
@@ -155,7 +164,7 @@
         orbitAngle += (dt * Math.PI * 2) / ORBIT_SECONDS;
         const cx = mapEl.offsetLeft + mapEl.offsetWidth / 2;
         const cy = mapEl.offsetTop + mapEl.offsetHeight / 2;
-        const hidden = map.getZoom() > ORBIT_MAX_ZOOM;
+        const hidden = map.getZoom() > Math.max(ORBIT_MAX_ZOOM, restingZoom() + 0.5);
         orbitEls.forEach((el, i) => {
           if (!el) return;
           const a = orbitAngle + (i * Math.PI * 2) / orbitEls.length;
@@ -220,7 +229,7 @@
         const c = map.getCenter();
         const z = map.getZoom();
         const lat = c.lat + (center[1] - c.lat) * k;
-        const zoomNow = z + (zoom - z) * k;
+        const zoomNow = z + (restingZoom() - z) * k;
         map.jumpTo({ center: [c.lng - speed * dt, lat], zoom: zoomNow, bearing: 0, pitch: 0 });
       };
       raf = requestAnimationFrame(spin);
